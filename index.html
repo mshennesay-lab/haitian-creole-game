@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aprann Kreyòl! — Learn Haitian Creole</title>
+<style>
+  :root {
+    --blue: #003F87;
+    --red: #CE1126;
+    --gold: #F5A623;
+    --light: #F0F4FF;
+    --white: #ffffff;
+    --dark: #1a1a2e;
+    --green: #27AE60;
+    --shadow: 0 4px 20px rgba(0,0,0,0.15);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #003F87 0%, #1a1a5e 50%, #CE1126 100%);
+    min-height: 100vh;
+    color: var(--dark);
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: rgba(0,0,0,0.35);
+    backdrop-filter: blur(10px);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .logo { color: white; }
+  .logo h1 { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.5px; }
+  .logo span { color: var(--gold); }
+  .logo p { font-size: 0.8rem; opacity: 0.8; margin-top: 2px; }
+  .score-bar {
+    display: flex; gap: 16px; align-items: center;
+  }
+  .score-chip {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    padding: 6px 14px;
+    color: white;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .score-chip span { color: var(--gold); }
+
+  /* ── MAIN CONTAINER ── */
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 24px 16px 40px;
+  }
+
+  /* ── MENU ── */
+  #menu-screen {
+    text-align: center;
+  }
+  .menu-hero {
+    color: white;
+    padding: 32px 0 28px;
+  }
+  .menu-hero .flag { font-size: 3.5rem; margin-bottom: 12px; }
+  .menu-hero h2 { font-size: 2rem; font-weight: 800; }
+  .menu-hero p { opacity: 0.85; margin-top: 8px; font-size: 1.05rem; }
+
+  .level-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+  .level-tab {
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(255,255,255,0.4);
+    color: white;
+    padding: 8px 22px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .level-tab.active, .level-tab:hover {
+    background: white;
+    color: var(--blue);
+    border-color: white;
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+  }
+  .mode-card {
+    background: white;
+    border-radius: 18px;
+    padding: 28px 22px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: var(--shadow);
+    text-align: center;
+    border: 3px solid transparent;
+  }
+  .mode-card:hover { transform: translateY(-4px); box-shadow: 0 8px 30px rgba(0,0,0,0.2); }
+  .mode-card.selected { border-color: var(--blue); }
+  .mode-icon { font-size: 2.8rem; margin-bottom: 12px; }
+  .mode-card h3 { font-size: 1.15rem; font-weight: 700; color: var(--dark); margin-bottom: 6px; }
+  .mode-card p { font-size: 0.85rem; color: #666; line-height: 1.5; }
+
+  .btn {
+    display: inline-block;
+    padding: 14px 36px;
+    border-radius: 50px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: var(--gold);
+    color: var(--dark);
+    box-shadow: 0 4px 15px rgba(245,166,35,0.5);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(245,166,35,0.6); }
+  .btn-secondary {
+    background: rgba(255,255,255,0.2);
+    color: white;
+    border: 2px solid rgba(255,255,255,0.5);
+    margin-left: 10px;
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.3); }
+  .btn-sm { padding: 8px 20px; font-size: 0.85rem; }
+
+  /* ── GAME SCREEN ── */
+  #game-screen { display: none; }
+  .game-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .game-title { color: white; }
+  .game-title h2 { font-size: 1.3rem; font-weight: 700; }
+  .game-title p { font-size: 0.8rem; opacity: 0.75; }
+  .progress-bar-wrap {
+    flex: 1;
+    max-width: 300px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    height: 10px;
+    overflow: hidden;
+    margin: 0 16px;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--gold);
+    border-radius: 10px;
+    transition: width 0.4s ease;
+  }
+  .progress-label { color: white; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+
+  /* ── FLASHCARD MODE ── */
+  #flashcard-mode {
+    display: none;
+  }
+  .flashcard-wrap {
+    perspective: 1000px;
+    width: 100%;
+    max-width: 480px;
+    height: 280px;
+    margin: 0 auto 28px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+  }
+  .flashcard-inner.flipped { transform: rotateY(180deg); }
+  .flashcard-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    box-shadow: var(--shadow);
+    padding: 24px;
+    text-align: center;
+  }
+  .flashcard-front {
+    background: white;
+  }
+  .flashcard-back {
+    background: linear-gradient(135deg, var(--blue), #1a3a7e);
+    transform: rotateY(180deg);
+    color: white;
+  }
+  .card-lang-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+  .flashcard-front .card-lang-label { background: var(--light); color: var(--blue); }
+  .flashcard-back .card-lang-label { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.9); }
+  .card-word { font-size: 2.2rem; font-weight: 800; margin-bottom: 10px; }
+  .flashcard-front .card-word { color: var(--dark); }
+  .card-hint { font-size: 0.88rem; opacity: 0.65; }
+  .flashcard-front .card-hint { color: var(--dark); }
+  .card-flip-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    opacity: 0.5;
+    margin-top: 12px;
+  }
+
+  .flashcard-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .fc-counter { color: white; font-weight: 600; font-size: 0.9rem; }
+  .fc-result-btns {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .btn-knew { background: var(--green); color: white; }
+  .btn-knew:hover { background: #219a52; }
+  .btn-didnt { background: var(--red); color: white; }
+  .btn-didnt:hover { background: #b50e1f; }
+
+  /* ── QUIZ MODE ── */
+  #quiz-mode { display: none; }
+  .quiz-card {
+    background: white;
+    border-radius: 22px;
+    padding: 36px 32px;
+    box-shadow: var(--shadow);
+    max-width: 580px;
+    margin: 0 auto;
+  }
+  .quiz-prompt-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--blue);
+    background: var(--light);
+    padding: 4px 12px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-bottom: 16px;
+  }
+  .quiz-word {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--dark);
+    margin-bottom: 8px;
+  }
+  .quiz-subtext {
+    font-size: 0.88rem;
+    color: #888;
+    margin-bottom: 28px;
+  }
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .quiz-option {
+    background: var(--light);
+    border: 2.5px solid transparent;
+    border-radius: 14px;
+    padding: 16px 18px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--dark);
+    text-align: left;
+    transition: all 0.15s;
+  }
+  .quiz-option:hover:not(.disabled) { border-color: var(--blue); background: #dce8ff; }
+  .quiz-option.correct { background: #d4edda; border-color: var(--green); color: #155724; }
+  .quiz-option.wrong { background: #f8d7da; border-color: var(--red); color: #721c24; }
+  .quiz-option.disabled { cursor: default; }
+  .quiz-feedback {
+    text-align: center;
+    margin-top: 20px;
+    font-weight: 700;
+    font-size: 1.05rem;
+    min-height: 30px;
+  }
+  .feedback-correct { color: var(--green); }
+  .feedback-wrong { color: var(--red); }
+  .quiz-next-btn { display: none; margin-top: 16px; }
+
+  /* ── MATCHING MODE ── */
+  #match-mode { display: none; }
+  .match-board {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    max-width: 580px;
+    margin: 0 auto;
+  }
+  .match-col { display: flex; flex-direction: column; gap: 10px; }
+  .match-col h4 {
+    text-align: center;
+    color: white;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    opacity: 0.8;
+    margin-bottom: 4px;
+  }
+  .match-tile {
+    background: white;
+    border: 3px solid transparent;
+    border-radius: 14px;
+    padding: 14px 16px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--dark);
+    text-align: center;
+    transition: all 0.15s;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .match-tile:hover:not(.matched):not(.selected) { border-color: var(--blue); transform: scale(1.02); }
+  .match-tile.selected { border-color: var(--gold); background: #fff8e8; box-shadow: 0 0 0 3px rgba(245,166,35,0.3); }
+  .match-tile.matched { background: #d4edda; border-color: var(--green); color: #155724; cursor: default; }
+  .match-tile.wrong { background: #f8d7da; border-color: var(--red); animation: shake 0.4s; }
+  @keyframes shake {
+    0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)}
+  }
+  .match-status {
+    text-align: center;
+    color: white;
+    margin-top: 18px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    opacity: 0.85;
+    min-height: 24px;
+  }
+
+  /* ── RESULTS SCREEN ── */
+  #results-screen { display: none; }
+  .results-card {
+    background: white;
+    border-radius: 24px;
+    padding: 44px 36px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  .results-emoji { font-size: 4rem; margin-bottom: 16px; }
+  .results-title { font-size: 1.8rem; font-weight: 800; color: var(--dark); margin-bottom: 8px; }
+  .results-subtitle { color: #666; font-size: 1rem; margin-bottom: 28px; }
+  .results-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .stat-box {
+    background: var(--light);
+    border-radius: 16px;
+    padding: 18px 10px;
+  }
+  .stat-box .stat-num { font-size: 1.9rem; font-weight: 800; color: var(--blue); }
+  .stat-box .stat-lbl { font-size: 0.78rem; color: #888; margin-top: 4px; }
+  .results-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-blue { background: var(--blue); color: white; }
+  .btn-blue:hover { background: #002d6e; }
+  .btn-red { background: var(--red); color: white; }
+  .btn-red:hover { background: #a00e1c; }
+
+  /* ── HIDDEN ── */
+  .hidden { display: none !important; }
+
+  /* ── CATEGORY BADGES ── */
+  .category-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: var(--gold);
+    color: var(--dark);
+    margin-bottom: 10px;
+    display: inline-block;
+  }
+
+  /* ── CONFETTI ── */
+  .confetti-container {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 9999; overflow: hidden;
+  }
+  .confetti-piece {
+    position: absolute;
+    width: 10px; height: 14px;
+    top: -20px;
+    animation: confettiFall linear forwards;
+    border-radius: 2px;
+  }
+  @keyframes confettiFall {
+    to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  @media (max-width: 500px) {
+    .quiz-options { grid-template-columns: 1fr; }
+    .match-board { gap: 8px; }
+    .results-stats { grid-template-columns: 1fr 1fr; }
+    .flashcard-wrap { height: 230px; }
+    .card-word { font-size: 1.7rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <h1>🇭🇹 <span>Aprann</span> Kreyòl!</h1>
+    <p>Learn Haitian Creole — Play &amp; Practice</p>
+  </div>
+  <div class="score-bar">
+    <div class="score-chip">🔥 Streak: <span id="streak-count">0</span></div>
+    <div class="score-chip">⭐ Points: <span id="total-points">0</span></div>
+  </div>
+</header>
+
+<main>
+
+<!-- ══ MENU SCREEN ══ -->
+<div id="menu-screen">
+  <div class="menu-hero">
+    <div class="flag">🇭🇹</div>
+    <h2>Ki mòd ou vle jwe?</h2>
+    <p>Choose your level and game mode to start learning!</p>
+  </div>
+
+  <div class="level-tabs">
+    <button class="level-tab active" data-level="beginner">🌱 Beginner</button>
+    <button class="level-tab" data-level="intermediate">📚 Intermediate</button>
+    <button class="level-tab" data-level="all">🚀 All Levels</button>
+  </div>
+
+  <div class="mode-grid">
+    <div class="mode-card" onclick="startMode('flashcard')">
+      <div class="mode-icon">🃏</div>
+      <h3>Flashcards</h3>
+      <p>Flip cards to reveal translations. Mark what you know and review what you don't.</p>
+    </div>
+    <div class="mode-card" onclick="startMode('quiz')">
+      <div class="mode-icon">🧠</div>
+      <h3>Multiple Choice Quiz</h3>
+      <p>See a word and pick the correct translation from 4 options. Test your knowledge!</p>
+    </div>
+    <div class="mode-card" onclick="startMode('match')">
+      <div class="mode-icon">🔗</div>
+      <h3>Word Matching</h3>
+      <p>Connect English words to their Haitian Creole equivalents. Race the clock!</p>
+    </div>
+  </div>
+
+  <div style="text-align:center; margin-top: 8px;">
+    <button class="btn btn-primary" onclick="startMode('quiz')">Start Playing ▶</button>
+  </div>
+</div>
+
+<!-- ══ GAME SCREEN ══ -->
+<div id="game-screen">
+  <div class="game-header">
+    <div class="game-title">
+      <h2 id="mode-title">Quiz</h2>
+      <p id="mode-subtitle">Pick the correct translation</p>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div class="progress-label" id="progress-label">0 / 0</div>
+    <button class="btn btn-secondary btn-sm" onclick="goMenu()">← Menu</button>
+  </div>
+
+  <!-- FLASHCARD -->
+  <div id="flashcard-mode">
+    <div class="flashcard-wrap" onclick="flipCard()">
+      <div class="flashcard-inner" id="fc-inner">
+        <div class="flashcard-face flashcard-front">
+          <span class="card-lang-label">English</span>
+          <div class="category-badge" id="fc-category">Greetings</div>
+          <div class="card-word" id="fc-english">Hello</div>
+          <div class="card-hint" id="fc-hint">noun</div>
+          <div class="card-flip-hint">👆 Tap to flip</div>
+        </div>
+        <div class="flashcard-face flashcard-back">
+          <span class="card-lang-label">Kreyòl Ayisyen</span>
+          <div class="card-word" id="fc-creole">Bonjou</div>
+          <div class="card-hint" id="fc-pronunciation">bohn-ZHOO</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-result-btns" id="fc-answer-btns" style="display:none">
+      <button class="btn btn-knew" onclick="fcAnswer(true)">✅ I Knew It (+10)</button>
+      <button class="btn btn-didnt" onclick="fcAnswer(false)">❌ Still Learning</button>
+    </div>
+    <div class="fc-result-btns" id="fc-flip-prompt">
+      <button class="btn btn-primary" onclick="flipCard()">🔄 Flip Card</button>
+    </div>
+
+    <div class="flashcard-nav" style="margin-top:20px">
+      <button class="btn btn-secondary btn-sm" onclick="fcPrev()">◀ Prev</button>
+      <span class="fc-counter" id="fc-counter">1 / 10</span>
+      <button class="btn btn-secondary btn-sm" onclick="fcNext()">Next ▶</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz-mode">
+    <div class="quiz-card">
+      <div class="quiz-prompt-label" id="quiz-direction">English → Kreyòl</div>
+      <div class="category-badge" id="quiz-category">Greetings</div>
+      <div class="quiz-word" id="quiz-word">Hello</div>
+      <div class="quiz-subtext" id="quiz-subtext">Choose the correct Haitian Creole translation</div>
+      <div class="quiz-options" id="quiz-options"></div>
+      <div class="quiz-feedback" id="quiz-feedback"></div>
+      <div class="quiz-next-btn" id="quiz-next">
+        <button class="btn btn-primary" onclick="quizNext()">Next Question ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MATCH -->
+  <div id="match-mode">
+    <div class="match-board">
+      <div class="match-col">
+        <h4>🇺🇸 English</h4>
+        <div id="match-english-col"></div>
+      </div>
+      <div class="match-col">
+        <h4>🇭🇹 Kreyòl</h4>
+        <div id="match-creole-col"></div>
+      </div>
+    </div>
+    <div class="match-status" id="match-status">Tap a word on each side to match them!</div>
+    <div style="text-align:center; margin-top:20px">
+      <button class="btn btn-secondary btn-sm" onclick="matchNewRound()" id="match-next-btn" style="display:none">Next Round ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RESULTS SCREEN ══ -->
+<div id="results-screen">
+  <div style="padding: 20px 0 10px; text-align:center">
+    <div class="results-card">
+      <div class="results-emoji" id="results-emoji">🎉</div>
+      <div class="results-title" id="results-title">Ekselan!</div>
+      <div class="results-subtitle" id="results-subtitle">You completed the round!</div>
+      <div class="results-stats">
+        <div class="stat-box"><div class="stat-num" id="res-score">0</div><div class="stat-lbl">Points Earned</div></div>
+        <div class="stat-box"><div class="stat-num" id="res-correct">0</div><div class="stat-lbl">Correct</div></div>
+        <div class="stat-box"><div class="stat-num" id="res-acc">0%</div><div class="stat-lbl">Accuracy</div></div>
+      </div>
+      <div class="results-actions">
+        <button class="btn btn-primary" onclick="playAgain()">🔄 Play Again</button>
+        <button class="btn btn-blue" onclick="goMenu()">🏠 Menu</button>
+        <button class="btn btn-red" onclick="nextDifficulty()">🚀 Level Up</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<div class="confetti-container" id="confetti-container"></div>
+
+<script>
+// ═══════════════════════════════════════
+//  VOCABULARY DATA
+// ═══════════════════════════════════════
+const vocab = [
+  // ── BEGINNER: Greetings ──
+  { en: "Hello / Good morning", cr: "Bonjou", pron: "bohn-ZHOO", cat: "Greetings", level: "beginner" },
+  { en: "Good evening", cr: "Bonswa", pron: "bohn-SWA", cat: "Greetings", level: "beginner" },
+  { en: "Goodbye", cr: "Orevwa", pron: "oh-reh-VWAH", cat: "Greetings", level: "beginner" },
+  { en: "Thank you", cr: "Mèsi", pron: "MEH-see", cat: "Greetings", level: "beginner" },
+  { en: "Please", cr: "Tanpri", pron: "tahn-PREE", cat: "Greetings", level: "beginner" },
+  { en: "Yes", cr: "Wi", pron: "wee", cat: "Greetings", level: "beginner" },
+  { en: "No", cr: "Non", pron: "nohn", cat: "Greetings", level: "beginner" },
+  { en: "How are you?", cr: "Ki jan ou ye?", pron: "kee zhahn oo YEH", cat: "Greetings", level: "beginner" },
+  { en: "I'm fine", cr: "Mwen bien", pron: "mwehn byehn", cat: "Greetings", level: "beginner" },
+  { en: "What's your name?", cr: "Koman ou rele?", pron: "koh-MAHN oo reh-LEH", cat: "Greetings", level: "beginner" },
+  { en: "My name is...", cr: "Mwen rele...", pron: "mwehn reh-LEH", cat: "Greetings", level: "beginner" },
+  { en: "Excuse me / Sorry", cr: "Padon", pron: "pah-DOHN", cat: "Greetings", level: "beginner" },
+
+  // ── BEGINNER: Numbers ──
+  { en: "One", cr: "Youn / En", pron: "yoon / ehn", cat: "Numbers", level: "beginner" },
+  { en: "Two", cr: "De", pron: "deh", cat: "Numbers", level: "beginner" },
+  { en: "Three", cr: "Twa", pron: "twah", cat: "Numbers", level: "beginner" },
+  { en: "Four", cr: "Kat", pron: "kaht", cat: "Numbers", level: "beginner" },
+  { en: "Five", cr: "Senk", pron: "sehnk", cat: "Numbers", level: "beginner" },
+  { en: "Six", cr: "Sis", pron: "sees", cat: "Numbers", level: "beginner" },
+  { en: "Seven", cr: "Sèt", pron: "seht", cat: "Numbers", level: "beginner" },
+  { en: "Eight", cr: "Uit", pron: "weet", cat: "Numbers", level: "beginner" },
+  { en: "Nine", cr: "Nèf", pron: "nehf", cat: "Numbers", level: "beginner" },
+  { en: "Ten", cr: "Dis", pron: "dees", cat: "Numbers", level: "beginner" },
+
+  // ── BEGINNER: Colors ──
+  { en: "Red", cr: "Wouj", pron: "woozh", cat: "Colors", level: "beginner" },
+  { en: "Blue", cr: "Bleu", pron: "bleh", cat: "Colors", level: "beginner" },
+  { en: "Green", cr: "Vèt", pron: "veht", cat: "Colors", level: "beginner" },
+  { en: "Yellow", cr: "Jòn", pron: "zhohn", cat: "Colors", level: "beginner" },
+  { en: "Black", cr: "Nwa", pron: "nwah", cat: "Colors", level: "beginner" },
+  { en: "White", cr: "Blan", pron: "blahn", cat: "Colors", level: "beginner" },
+  { en: "Orange", cr: "Zoranj", pron: "zoh-RAHNZH", cat: "Colors", level: "beginner" },
+
+  // ── BEGINNER: Family ──
+  { en: "Mother", cr: "Manman", pron: "mahn-MAHN", cat: "Family", level: "beginner" },
+  { en: "Father", cr: "Papa", pron: "pah-PAH", cat: "Family", level: "beginner" },
+  { en: "Brother", cr: "Frè", pron: "freh", cat: "Family", level: "beginner" },
+  { en: "Sister", cr: "Sè", pron: "seh", cat: "Family", level: "beginner" },
+  { en: "Child", cr: "Pitit", pron: "pee-TEET", cat: "Family", level: "beginner" },
+  { en: "Friend", cr: "Zanmi", pron: "zahn-MEE", cat: "Family", level: "beginner" },
+  { en: "Grandmother", cr: "Grann", pron: "grahn", cat: "Family", level: "beginner" },
+  { en: "Grandfather", cr: "Granpapa", pron: "grahn-pah-PAH", cat: "Family", level: "beginner" },
+
+  // ── INTERMEDIATE: Food ──
+  { en: "Food", cr: "Manje", pron: "mahn-ZHEH", cat: "Food", level: "intermediate" },
+  { en: "Water", cr: "Dlo", pron: "dloh", cat: "Food", level: "intermediate" },
+  { en: "Rice and beans", cr: "Diri ak pwa", pron: "dee-REE ahk pwah", cat: "Food", level: "intermediate" },
+  { en: "Bread", cr: "Pen", pron: "pehn", cat: "Food", level: "intermediate" },
+  { en: "Chicken", cr: "Poul", pron: "pool", cat: "Food", level: "intermediate" },
+  { en: "Fish", cr: "Pwason", pron: "pwah-SOHN", cat: "Food", level: "intermediate" },
+  { en: "Plantain", cr: "Bannann", pron: "bah-NAHN", cat: "Food", level: "intermediate" },
+  { en: "Coffee", cr: "Kafe", pron: "kah-FEH", cat: "Food", level: "intermediate" },
+  { en: "Breakfast", cr: "Dejne", pron: "deh-ZHEH-neh", cat: "Food", level: "intermediate" },
+  { en: "Dinner", cr: "Soupe", pron: "soo-PEH", cat: "Food", level: "intermediate" },
+
+  // ── INTERMEDIATE: Travel ──
+  { en: "Where is...?", cr: "Kote...?", pron: "koh-TEH", cat: "Travel", level: "intermediate" },
+  { en: "How much does it cost?", cr: "Konbyen sa koute?", pron: "kohn-BYEHN sah koo-TEH", cat: "Travel", level: "intermediate" },
+  { en: "Hospital", cr: "Lopital", pron: "loh-pee-TAHL", cat: "Travel", level: "intermediate" },
+  { en: "Market", cr: "Mache", pron: "mah-SHEH", cat: "Travel", level: "intermediate" },
+  { en: "Bus", cr: "Otobis", pron: "oh-toh-BEES", cat: "Travel", level: "intermediate" },
+  { en: "Airport", cr: "Ayewopò", pron: "ah-yeh-woh-POH", cat: "Travel", level: "intermediate" },
+  { en: "Help!", cr: "Ede m!", pron: "eh-DEH m", cat: "Travel", level: "intermediate" },
+  { en: "I don't understand", cr: "Mwen pa konprann", pron: "mwehn pah kohn-PRAHN", cat: "Travel", level: "intermediate" },
+
+  // ── INTERMEDIATE: Conversation ──
+  { en: "I love you", cr: "Mwen renmen ou", pron: "mwehn rehn-MEHN oo", cat: "Phrases", level: "intermediate" },
+  { en: "I am from...", cr: "Mwen soti...", pron: "mwehn soh-TEE", cat: "Phrases", level: "intermediate" },
+  { en: "I don't speak Creole", cr: "Mwen pa pale Kreyòl", pron: "mwehn pah pah-LEH kreh-YOL", cat: "Phrases", level: "intermediate" },
+  { en: "Speak slowly please", cr: "Pale dousman tanpri", pron: "pah-LEH doo-SMAHN tahn-PREE", cat: "Phrases", level: "intermediate" },
+  { en: "Today", cr: "Jodi a", pron: "zhoh-DEE ah", cat: "Phrases", level: "intermediate" },
+  { en: "Tomorrow", cr: "Demen", pron: "deh-MEHN", cat: "Phrases", level: "intermediate" },
+  { en: "Beautiful", cr: "Bèl", pron: "behl", cat: "Phrases", level: "intermediate" },
+  { en: "Happy", cr: "Kontan", pron: "kohn-TAHN", cat: "Phrases", level: "intermediate" },
+];
+
+// ═══════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════
+let currentLevel = 'beginner';
+let currentMode = null;
+let activeCards = [];
+let currentIndex = 0;
+let sessionScore = 0;
+let sessionCorrect = 0;
+let sessionTotal = 0;
+let streak = 0;
+let totalPoints = 0;
+let fcFlipped = false;
+
+// Match state
+let matchSelected = null;
+let matchedPairs = 0;
+let matchTotalPairs = 0;
+let matchRoundScore = 0;
+
+// ═══════════════════════════════════════
+//  UTILITIES
+// ═══════════════════════════════════════
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function getCards() {
+  if (currentLevel === 'all') return vocab;
+  if (currentLevel === 'beginner') return vocab.filter(v => v.level === 'beginner');
+  return vocab.filter(v => v.level === 'intermediate');
+}
+
+function show(id) { document.getElementById(id).style.display = 'block'; }
+function hide(id) { document.getElementById(id).style.display = 'none'; }
+function hideAll() {
+  hide('menu-screen');
+  hide('game-screen');
+  hide('results-screen');
+  hide('flashcard-mode');
+  hide('quiz-mode');
+  hide('match-mode');
+}
+
+function updateHeader() {
+  document.getElementById('streak-count').textContent = streak;
+  document.getElementById('total-points').textContent = totalPoints;
+}
+
+function updateProgress() {
+  const pct = activeCards.length > 0 ? Math.round((currentIndex / activeCards.length) * 100) : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = currentIndex + ' / ' + activeCards.length;
+}
+
+// ═══════════════════════════════════════
+//  MENU
+// ═══════════════════════════════════════
+document.querySelectorAll('.level-tab').forEach(tab => {
+  tab.addEventListener('click', function() {
+    document.querySelectorAll('.level-tab').forEach(t => t.classList.remove('active'));
+    this.classList.add('active');
+    currentLevel = this.dataset.level;
+  });
+});
+
+function goMenu() {
+  hideAll();
+  show('menu-screen');
+}
+
+// ═══════════════════════════════════════
+//  START MODE
+// ═══════════════════════════════════════
+function startMode(mode) {
+  currentMode = mode;
+  sessionScore = 0;
+  sessionCorrect = 0;
+  sessionTotal = 0;
+  currentIndex = 0;
+
+  activeCards = shuffle(getCards()).slice(0, mode === 'match' ? 48 : 15);
+
+  hideAll();
+  show('game-screen');
+
+  const titles = { flashcard: 'Flashcards 🃏', quiz: 'Quiz 🧠', match: 'Match Game 🔗' };
+  const subs = { flashcard: 'Flip cards to reveal translations', quiz: 'Choose the correct translation', match: 'Connect English ↔ Kreyòl' };
+  document.getElementById('mode-title').textContent = titles[mode];
+  document.getElementById('mode-subtitle').textContent = subs[mode];
+
+  if (mode === 'flashcard') { show('flashcard-mode'); loadFlashcard(); }
+  if (mode === 'quiz') { show('quiz-mode'); loadQuiz(); }
+  if (mode === 'match') { show('match-mode'); matchNewRound(); }
+}
+
+// ═══════════════════════════════════════
+//  FLASHCARD MODE
+// ═══════════════════════════════════════
+function loadFlashcard() {
+  if (currentIndex >= activeCards.length) { showResults(); return; }
+  const card = activeCards[currentIndex];
+  fcFlipped = false;
+  const inner = document.getElementById('fc-inner');
+  inner.classList.remove('flipped');
+  document.getElementById('fc-english').textContent = card.en;
+  document.getElementById('fc-creole').textContent = card.cr;
+  document.getElementById('fc-pronunciation').textContent = '🔊 ' + card.pron;
+  document.getElementById('fc-hint').textContent = card.cat.toLowerCase();
+  document.getElementById('fc-category').textContent = card.cat;
+  document.getElementById('fc-counter').textContent = (currentIndex + 1) + ' / ' + activeCards.length;
+  document.getElementById('fc-answer-btns').style.display = 'none';
+  document.getElementById('fc-flip-prompt').style.display = 'flex';
+  updateProgress();
+}
+
+function flipCard() {
+  fcFlipped = !fcFlipped;
+  document.getElementById('fc-inner').classList.toggle('flipped', fcFlipped);
+  if (fcFlipped) {
+    document.getElementById('fc-answer-btns').style.display = 'flex';
+    document.getElementById('fc-flip-prompt').style.display = 'none';
+  }
+  sessionTotal++;
+}
+
+function fcAnswer(knew) {
+  if (knew) {
+    sessionCorrect++;
+    sessionScore += 10;
+    streak++;
+    totalPoints += 10 + (streak > 3 ? 5 : 0);
+  } else {
+    streak = 0;
+  }
+  currentIndex++;
+  updateHeader();
+  loadFlashcard();
+}
+
+function fcNext() { currentIndex = Math.min(currentIndex + 1, activeCards.length - 1); loadFlashcard(); }
+function fcPrev() { currentIndex = Math.max(currentIndex - 1, 0); loadFlashcard(); }
+
+// ═══════════════════════════════════════
+//  QUIZ MODE
+// ═══════════════════════════════════════
+function loadQuiz() {
+  if (currentIndex >= activeCards.length) { showResults(); return; }
+  const card = activeCards[currentIndex];
+  const isEngToCreole = Math.random() > 0.4; // 60% English → Creole
+
+  document.getElementById('quiz-direction').textContent = isEngToCreole ? 'English → Kreyòl' : 'Kreyòl → English';
+  document.getElementById('quiz-category').textContent = card.cat;
+  document.getElementById('quiz-word').textContent = isEngToCreole ? card.en : card.cr;
+  document.getElementById('quiz-subtext').textContent = isEngToCreole
+    ? 'Choose the correct Haitian Creole translation'
+    : 'Choose the correct English meaning';
+  document.getElementById('quiz-feedback').textContent = '';
+  document.getElementById('quiz-feedback').className = 'quiz-feedback';
+  document.getElementById('quiz-next').style.display = 'none';
+
+  // Build options
+  const correctAnswer = isEngToCreole ? card.cr : card.en;
+  const pool = activeCards.filter(c => c !== card);
+  const wrongAnswers = shuffle(pool).slice(0, 3).map(c => isEngToCreole ? c.cr : c.en);
+  const options = shuffle([correctAnswer, ...wrongAnswers]);
+
+  const container = document.getElementById('quiz-options');
+  container.innerHTML = '';
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-option';
+    btn.textContent = opt;
+    btn.onclick = () => checkQuiz(btn, opt, correctAnswer, card.pron, isEngToCreole);
+    container.appendChild(btn);
+  });
+
+  updateProgress();
+}
+
+function checkQuiz(btn, chosen, correct, pron, isEngToCreole) {
+  const allBtns = document.querySelectorAll('.quiz-option');
+  allBtns.forEach(b => {
+    b.classList.add('disabled');
+    b.onclick = null;
+    if (b.textContent === correct) b.classList.add('correct');
+  });
+
+  sessionTotal++;
+  if (chosen === correct) {
+    btn.classList.add('correct');
+    sessionCorrect++;
+    sessionScore += 10;
+    streak++;
+    totalPoints += streak > 3 ? 15 : 10;
+    const fb = document.getElementById('quiz-feedback');
+    fb.textContent = streak > 2 ? `🔥 ${streak}x streak! Ekselan!` : '✅ Kòrèk! Correct!';
+    fb.className = 'quiz-feedback feedback-correct';
+    if (streak >= 3) spawnConfetti(6);
+  } else {
+    btn.classList.add('wrong');
+    streak = 0;
+    const fb = document.getElementById('quiz-feedback');
+    fb.textContent = `❌ Kòrèk se: "${correct}"  (${pron})`;
+    fb.className = 'quiz-feedback feedback-wrong';
+  }
+
+  updateHeader();
+  currentIndex++;
+  document.getElementById('quiz-next').style.display = 'block';
+}
+
+function quizNext() { loadQuiz(); }
+
+// ═══════════════════════════════════════
+//  MATCHING MODE
+// ═══════════════════════════════════════
+function matchNewRound() {
+  document.getElementById('match-next-btn').style.display = 'none';
+  document.getElementById('match-status').textContent = 'Tap a word on each side to match them!';
+  matchSelected = null;
+  matchedPairs = 0;
+  matchRoundScore = 0;
+
+  const roundCards = shuffle(activeCards).slice(0, 6);
+  matchTotalPairs = roundCards.length;
+
+  const engCol = document.getElementById('match-english-col');
+  const crCol = document.getElementById('match-creole-col');
+  engCol.innerHTML = '';
+  crCol.innerHTML = '';
+
+  const shuffledEng = shuffle(roundCards);
+  const shuffledCr = shuffle(roundCards);
+
+  shuffledEng.forEach(card => {
+    const tile = document.createElement('div');
+    tile.className = 'match-tile';
+    tile.textContent = card.en;
+    tile.dataset.id = card.en;
+    tile.dataset.side = 'eng';
+    tile.onclick = () => matchTileClick(tile, card.en, 'eng');
+    engCol.appendChild(tile);
+  });
+
+  shuffledCr.forEach(card => {
+    const tile = document.createElement('div');
+    tile.className = 'match-tile';
+    tile.textContent = card.cr;
+    tile.dataset.id = card.en; // same key!
+    tile.dataset.side = 'cr';
+    tile.onclick = () => matchTileClick(tile, card.en, 'cr');
+    crCol.appendChild(tile);
+  });
+}
+
+function matchTileClick(tile, id, side) {
+  if (tile.classList.contains('matched')) return;
+  if (matchSelected && matchSelected.tile === tile) {
+    tile.classList.remove('selected');
+    matchSelected = null;
+    return;
+  }
+
+  if (!matchSelected) {
+    // First selection
+    if (matchSelected && matchSelected.tile !== tile) {
+      matchSelected.tile.classList.remove('selected');
+    }
+    tile.classList.add('selected');
+    matchSelected = { tile, id, side };
+  } else {
+    // Second selection
+    if (matchSelected.side === side) {
+      // Same side — swap selection
+      matchSelected.tile.classList.remove('selected');
+      tile.classList.add('selected');
+      matchSelected = { tile, id, side };
+      return;
+    }
+    // Check match
+    if (matchSelected.id === id) {
+      // Match!
+      tile.classList.add('matched');
+      matchSelected.tile.classList.add('matched');
+      tile.classList.remove('selected');
+      matchSelected.tile.classList.remove('selected');
+      matchSelected = null;
+      matchedPairs++;
+      matchRoundScore += 15;
+      sessionCorrect++;
+      sessionTotal++;
+      streak++;
+      totalPoints += 15;
+      updateHeader();
+      document.getElementById('match-status').textContent = `✅ Match! ${matchTotalPairs - matchedPairs} left`;
+      if (matchedPairs === matchTotalPairs) {
+        sessionScore += matchRoundScore;
+        document.getElementById('match-status').textContent = '🎉 Round complete! Ekselan!';
+        document.getElementById('match-next-btn').style.display = 'inline-block';
+        spawnConfetti(12);
+        currentIndex += matchTotalPairs;
+        if (currentIndex >= activeCards.length) {
+          setTimeout(showResults, 1500);
+        }
+      }
+    } else {
+      // Wrong
+      tile.classList.add('wrong');
+      matchSelected.tile.classList.add('wrong');
+      streak = 0;
+      sessionTotal++;
+      document.getElementById('match-status').textContent = '❌ No match, try again!';
+      const oldSelected = matchSelected;
+      setTimeout(() => {
+        tile.classList.remove('wrong', 'selected');
+        oldSelected.tile.classList.remove('wrong', 'selected');
+      }, 600);
+      matchSelected = null;
+    }
+    updateHeader();
+  }
+}
+
+// ═══════════════════════════════════════
+//  RESULTS
+// ═══════════════════════════════════════
+function showResults() {
+  const accuracy = sessionTotal > 0 ? Math.round((sessionCorrect / sessionTotal) * 100) : 0;
+  hideAll();
+  show('results-screen');
+
+  let emoji = '😊', title = 'Bon travay!', sub = 'Keep practicing to improve!';
+  if (accuracy >= 90) { emoji = '🏆'; title = 'Ekselan!'; sub = 'Outstanding! You\'re a Kreyòl star! ⭐'; spawnConfetti(20); }
+  else if (accuracy >= 70) { emoji = '🎉'; title = 'Trè Bien!'; sub = 'Great work! You\'re getting it!'; spawnConfetti(10); }
+  else if (accuracy >= 50) { emoji = '👍'; title = 'Bon travay!'; sub = 'Good effort! Keep at it!'; }
+  else { emoji = '💪'; title = 'Kontinye!'; sub = 'Keep practicing — you\'ll get there!'; }
+
+  document.getElementById('results-emoji').textContent = emoji;
+  document.getElementById('results-title').textContent = title;
+  document.getElementById('results-subtitle').textContent = sub;
+  document.getElementById('res-score').textContent = sessionScore;
+  document.getElementById('res-correct').textContent = sessionCorrect;
+  document.getElementById('res-acc').textContent = accuracy + '%';
+}
+
+function playAgain() { startMode(currentMode); }
+function nextDifficulty() {
+  if (currentLevel === 'beginner') {
+    currentLevel = 'intermediate';
+    document.querySelectorAll('.level-tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.level === 'intermediate');
+    });
+  } else {
+    currentLevel = 'all';
+    document.querySelectorAll('.level-tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.level === 'all');
+    });
+  }
+  startMode(currentMode);
+}
+
+// ═══════════════════════════════════════
+//  CONFETTI
+// ═══════════════════════════════════════
+function spawnConfetti(count) {
+  const container = document.getElementById('confetti-container');
+  const colors = ['#003F87','#CE1126','#F5A623','#27AE60','#9b59b6','#3498db'];
+  for (let i = 0; i < count; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + 'vw';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+    piece.style.animationDelay = Math.random() * 0.5 + 's';
+    piece.style.transform = `rotate(${Math.random()*360}deg)`;
+    container.appendChild(piece);
+    setTimeout(() => piece.remove(), 4000);
+  }
+}
+</script>
+</body>
+</html>
